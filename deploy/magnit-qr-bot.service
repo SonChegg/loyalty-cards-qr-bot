@@ -1,0 +1,41 @@
+[Unit]
+Description=Loyalty cards QR Telegram bot + Mini App
+Wants=network-online.target ru-tunnel.service
+After=network-online.target ru-tunnel.service
+ConditionPathExists=/var/lib/magnit-qr-bot/config.json
+
+[Service]
+Type=simple
+User=magnitqr
+Group=magnitqr
+WorkingDirectory=/opt/magnit-qr-bot
+StateDirectory=magnit-qr-bot
+StateDirectoryMode=0700
+Environment=HOME=/var/lib/magnit-qr-bot
+Environment=MAGNIT_BOT_STATE=/var/lib/magnit-qr-bot
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/magnit-qr-bot/browsers
+# Публичный https-адрес Mini App (без пути). Обязательно.
+Environment=MINI_APP_BASE_URL=https://bot.example.com
+# Секреты магазинов (X5_CARD/X5_COOKIE, DIXY_CARD/DIXY_COOKIE). Файлы создаются по README; "-" = файл необязателен.
+EnvironmentFile=-/opt/magnit-qr-bot/.x5.env
+EnvironmentFile=-/opt/magnit-qr-bot/.dixy.env
+# Лента: файл читает systemd от root и отдаёт сервису через $CREDENTIALS_DIRECTORY. Если Ленты нет — удалите строку.
+LoadCredential=lenta:/opt/magnit-qr-bot/.lenta.json
+# Туннель до российского сервера нужен только если сайты блокируют IP вашего сервера.
+# Если сервер в РФ — удалите три строки ниже и ru-tunnel.service целиком.
+Environment=X5_TUNNEL_PORT=48443
+Environment=DIXY_TUNNEL_PORT=48444
+Environment=LENTA_TUNNEL_PORT=48445
+# Свой IPv6 нет, а у api.telegram.org есть AAAA — без этих флагов getUpdates иногда зависает.
+ExecStart=/usr/local/bin/node --no-network-family-autoselection --dns-result-order=ipv4first /opt/magnit-qr-bot/bot.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

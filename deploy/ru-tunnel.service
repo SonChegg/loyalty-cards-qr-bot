@@ -1,0 +1,32 @@
+# Нужен, только если сервер бота вне РФ, а x5club.ru / dixy.ru / lenta.com блокируют его IP.
+# Локальные порты → сайты через SSH на вашем российском сервере (RU_SERVER_IP).
+[Unit]
+Description=SSH tunnel to RU shops
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=rutunnel
+Group=rutunnel
+ExecStart=/usr/bin/ssh -N -T \
+  -i /var/lib/ru-tunnel/.ssh/id_ed25519 \
+  -o IdentitiesOnly=yes -o BatchMode=yes \
+  -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/var/lib/ru-tunnel/.ssh/known_hosts \
+  -o ExitOnForwardFailure=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+  -o ConnectTimeout=15 -o TCPKeepAlive=yes \
+  -L 127.0.0.1:48443:x5club.ru:443 \
+  -L 127.0.0.1:48444:dixy.ru:443 \
+  -L 127.0.0.1:48445:lenta.com:443 \
+  rutunnel@RU_SERVER_IP
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ru-tunnel
+
+[Install]
+WantedBy=multi-user.target

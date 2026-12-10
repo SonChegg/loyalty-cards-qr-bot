@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+state=/var/lib/magnit-qr-bot
+cd /opt/magnit-qr-bot
+owner="$(systemd-ask-password 'Telegram ID владельца бота')"
+token="$(systemd-ask-password 'Токен Telegram-бота от BotFather')"
+printf '%s' "$token" | runuser -u magnitqr -- env MAGNIT_BOT_STATE="$state" \
+  MAGNIT_BOT_OWNER_ID="$owner" /usr/local/bin/node bot.mjs setup
+unset token
+systemctl enable --now magnit-qr-bot.service

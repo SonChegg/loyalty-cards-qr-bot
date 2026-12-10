@@ -1,0 +1,8 @@
+{
+  "url": "https://lenta.com/api-gateway/v1/users/loyalty/profile",
+  "headers": {
+    "cookie": "…вся строка Cookie из запроса в браузере…",
+    "user-agent": "…как в браузере…",
+    "…": "остальные заголовки запроса loyalty/profile из DevTools"
+  }
+}

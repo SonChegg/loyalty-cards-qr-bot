@@ -1,0 +1,13 @@
+{
+  "name": "magnit-qr-bot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bwip-js": "4.11.4",
+    "playwright": "1.65.2",
+    "qrcode": "1.5.4"
+  }
+}

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="format-detection" content="telephone=no">
+  <title>Карты лояльности</title>
+  <link rel="stylesheet" href="/magnit/style.css">
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="/magnit/app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <h1 id="title">Карта «Магнит»</h1>
+      <button class="chip" id="history-link" type="button" hidden>Покупки</button>
+    </header>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Карта магазина">
+      <button class="tab" id="tab-magnit" type="button" role="tab" aria-selected="true" aria-controls="panel-magnit" data-tab="magnit">Магнит</button>
+      <button class="tab" id="tab-x5" type="button" role="tab" aria-selected="false" aria-controls="panel-x5" data-tab="x5" tabindex="-1">Пятёрочка</button>
+      <button class="tab" id="tab-dixy" type="button" role="tab" aria-selected="false" aria-controls="panel-dixy" data-tab="dixy" tabindex="-1">Дикси</button>
+      <button class="tab" id="tab-lenta" type="button" role="tab" aria-selected="false" aria-controls="panel-lenta" data-tab="lenta" tabindex="-1">Лента</button>
+    </div>
+    <div class="pass" id="panel-magnit" role="tabpanel" aria-labelledby="tab-magnit">
+      <section class="balance" aria-label="Баланс баллов">
+        <p class="label">Баланс баллов</p>
+        <p class="points" id="balance">—</p>
+      </section>
+      <section class="card" id="card" aria-label="QR-код карты" data-state="loading">
+        <div class="code">
+          <svg class="code-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path fill="currentColor" fill-rule="evenodd" d="M4 4h16v16H4zm4 4v8h8V8zM28 4h16v16H28zm4 4v8h8V8zM4 28h16v16H4zm4 4v8h8v-8z"/>
+            <path fill="currentColor" d="M10 10h4v4h-4zM34 10h4v4h-4zM10 34h4v4h-4zM28 28h6v6h-6zM38 28h6v6h-6zM28 38h6v6h-6zM38 38h6v6h-6z"/>
+          </svg>
+          <img id="qr" alt="QR-код карты «Магнит»" width="270" height="270" hidden>
+        </div>
+        <p class="status" id="status" role="status">Загружаем QR-код…</p>
+        <p class="hint" id="hint" hidden>Покажите QR на кассе</p>
+        <div class="notice" id="notice" hidden>
+          <span id="notice-text"></span>
+          <button class="link" id="retry" type="button">Повторить</button>
+        </div>
+        <button class="tonal wide" id="refresh" type="button" disabled>Обновить QR</button>
+      </section>
+    </div>
+    <div class="pass" id="panel-x5" role="tabpanel" aria-labelledby="tab-x5" data-brand="x5" hidden>
+      <section class="balance" aria-label="Баланс баллов X5 Клуба">
+        <p class="label">Баланс баллов · X5 Клуб</p>
+        <p class="points" id="x5-balance">—</p>
+      </section>
+      <section class="card" id="x5-card" aria-label="QR-код карты «Пятёрочка»" data-state="loading">
+        <div class="code">
+          <svg class="code-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path fill="currentColor" fill-rule="evenodd" d="M4 4h16v16H4zm4 4v8h8V8zM28 4h16v16H28zm4 4v8h8V8zM4 28h16v16H4zm4 4v8h8v-8z"/>
+            <path fill="currentColor" d="M10 10h4v4h-4zM34 10h4v4h-4zM10 34h4v4h-4zM28 28h6v6h-6zM38 28h6v6h-6zM28 38h6v6h-6zM38 38h6v6h-6z"/>
+          </svg>
+          <img id="x5-qr" alt="QR-код карты «Пятёрочка»" width="270" height="270" hidden>
+        </div>
+        <p class="status" id="x5-status" role="status">Загружаем QR-код…</p>
+        <p class="hint" id="x5-hint" hidden>Покажите QR на кассе «Пятёрочки»</p>
+        <div class="notice" id="x5-notice" hidden>
+          <span id="x5-notice-text"></span>
+          <button class="link" id="x5-retry" type="button">Повторить</button>
+        </div>
+        <button class="tonal wide" id="x5-refresh" type="button" disabled>Обновить QR</button>
+      </section>
+    </div>
+    <div class="pass" id="panel-dixy" role="tabpanel" aria-labelledby="tab-dixy" data-brand="dixy" hidden>
+      <section class="balance" aria-label="Баланс баллов Дикси">
+        <p class="label">Баланс баллов · Клуб Друзей Дикси</p>
+        <p class="points" id="dixy-balance">—</p>
+        <p class="level" id="dixy-level" hidden></p>
+      </section>
+      <section class="card" id="dixy-card" aria-label="QR-код карты «Дикси»" data-state="loading">
+        <div class="code">
+          <svg class="code-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path fill="currentColor" fill-rule="evenodd" d="M4 4h16v16H4zm4 4v8h8V8zM28 4h16v16H28zm4 4v8h8V8zM4 28h16v16H4zm4 4v8h8v-8z"/>
+            <path fill="currentColor" d="M10 10h4v4h-4zM34 10h4v4h-4zM10 34h4v4h-4zM28 28h6v6h-6zM38 28h6v6h-6zM28 38h6v6h-6zM38 38h6v6h-6z"/>
+          </svg>
+          <img id="dixy-qr" alt="QR-код карты «Дикси»" width="270" height="270" hidden>
+        </div>
+        <p class="status" id="dixy-status" role="status">Загружаем QR-код…</p>
+        <p class="hint" id="dixy-hint" hidden>Покажите QR на кассе «Дикси»</p>
+        <div class="notice" id="dixy-notice" hidden>
+          <span id="dixy-notice-text"></span>
+          <button class="link" id="dixy-retry" type="button">Повторить</button>
+        </div>
+        <button class="tonal wide" id="dixy-refresh" type="button" disabled>Обновить QR</button>
+      </section>
+    </div>
+    <div class="pass" id="panel-lenta" role="tabpanel" aria-labelledby="tab-lenta" data-brand="lenta" hidden>
+      <section class="balance duo" aria-label="Баллы и фишки Ленты">
+        <div class="stat">
+          <p class="label">Баллы</p>
+          <p class="points" id="lenta-balance">—</p>
+          <p class="note" id="lenta-points-note" hidden></p>
+        </div>
+        <div class="stat">
+          <p class="label">Фишки</p>
+          <p class="points" id="lenta-stamps">—</p>
+          <p class="note" id="lenta-stamps-note" hidden></p>
+        </div>
+      </section>
+      <section class="progress" id="lenta-level" aria-label="Уровень кешбэка" hidden>
+        <p class="progress-title" id="lenta-level-title"></p>
+        <progress id="lenta-level-bar" max="100" value="0" aria-labelledby="lenta-level-title"></progress>
+        <p class="progress-note" id="lenta-level-note" hidden></p>
+      </section>
+      <section class="card" id="lenta-card" aria-label="Код карты «Лента»" data-state="loading">
+        <div class="code" id="lenta-code">
+          <svg class="code-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path fill="currentColor" fill-rule="evenodd" d="M4 4h16v16H4zm4 4v8h8V8zM28 4h16v16H28zm4 4v8h8V8zM4 28h16v16H4zm4 4v8h8v-8z"/>
+            <path fill="currentColor" d="M10 10h4v4h-4zM34 10h4v4h-4zM10 34h4v4h-4zM28 28h6v6h-6zM38 28h6v6h-6zM28 38h6v6h-6zM38 38h6v6h-6z"/>
+          </svg>
+          <img id="lenta-qr" alt="Код карты «Лента»" hidden>
+        </div>
+        <p class="status" id="lenta-status" role="status">Загружаем код карты…</p>
+        <p class="hint" id="lenta-hint" hidden>Покажите код на кассе «Ленты»</p>
+        <div class="notice" id="lenta-notice" hidden>
+          <span id="lenta-notice-text"></span>
+          <button class="link" id="lenta-retry" type="button">Повторить</button>
+        </div>
+        <button class="tonal wide" id="lenta-refresh" type="button" disabled>Обновить код</button>
+        <button class="link" id="lenta-switch" type="button" hidden>Показать QR-код</button>
+      </section>
+    </div>
+    <section class="history" aria-labelledby="lenta-offers-heading" id="lenta-offers" hidden>
+      <h2 id="lenta-offers-heading">Акции и купоны</h2>
+      <details class="fold" id="lenta-promotions" open hidden>
+        <summary>Персональные акции <span class="count" id="lenta-promotions-count"></span></summary>
+        <ul class="purchases" id="lenta-promotions-list"></ul>
+        <button class="tonal wide" id="lenta-promotions-more" type="button" hidden>Показать все</button>
+      </details>
+      <details class="fold" id="lenta-coupons" hidden>
+        <summary>Купоны <span class="count" id="lenta-coupons-count"></span></summary>
+        <ul class="purchases" id="lenta-coupons-list"></ul>
+      </details>
+      <p class="history-status" id="lenta-offers-status" role="status">Загружаем акции…</p>
+      <button class="tonal wide" id="lenta-offers-retry" type="button" hidden>Повторить</button>
+    </section>
+    <section class="history" aria-labelledby="dixy-history-heading" id="dixy-history" hidden>
+      <div class="history-head">
+        <h2 id="dixy-history-heading">История и экономия</h2>
+        <button class="link" id="dixy-history-refresh" type="button" hidden>Обновить</button>
+      </div>
+      <div class="saving" id="dixy-economy" hidden>
+        <p class="saving-label" id="dixy-economy-label">Сэкономлено</p>
+        <p class="saving-total" id="dixy-economy-total"></p>
+        <p class="saving-top" id="dixy-economy-top" hidden></p>
+        <dl class="saving-parts" id="dixy-economy-parts" hidden></dl>
+      </div>
+      <details class="fold" id="dixy-coins" open hidden>
+        <summary>Монеты <span class="count" id="dixy-coins-count"></span></summary>
+        <ul class="purchases" id="dixy-coins-list"></ul>
+        <button class="tonal wide" id="dixy-coins-more" type="button" hidden>Показать все</button>
+      </details>
+      <details class="fold" id="dixy-stickers" hidden>
+        <summary>Наклейки <span class="count" id="dixy-stickers-count"></span></summary>
+        <ul class="purchases" id="dixy-stickers-list"></ul>
+        <button class="tonal wide" id="dixy-stickers-more" type="button" hidden>Показать все</button>
+      </details>
+      <div class="skeleton" aria-hidden="true">
+        <div class="skeleton-row"><span></span><span></span><span></span></div>
+        <div class="skeleton-row"><span></span><span></span><span></span></div>
+        <div class="skeleton-row"><span></span><span></span><span></span></div>
+      </div>
+      <p class="history-status" id="dixy-history-status" role="status">Загружаем историю…</p>
+      <button class="tonal wide" id="dixy-history-retry" type="button" hidden>Повторить</button>
+    </section>
+    <section class="history" aria-labelledby="history-heading" id="history" hidden>
+      <h2 id="history-heading">История покупок</h2>
+      <ul class="purchases" id="purchases"></ul>
+      <div class="skeleton" aria-hidden="true">
+        <div class="skeleton-row"><span></span><span></span><span></span></div>
+        <div class="skeleton-row"><span></span><span></span><span></span></div>
+        <div class="skeleton-row"><span></span><span></span><span></span></div>
+      </div>
+      <p class="history-status" id="history-status" role="status">Загружаем покупки…</p>
+      <button class="tonal wide" id="more" type="button" hidden>Ещё покупки</button>
+    </section>
+  </main>
+  <dialog id="purchase-dialog" aria-labelledby="purchase-title">
+    <div class="receipt-header">
+      <h2 id="purchase-title">Покупка</h2>
+      <button class="close" id="close-purchase" type="button" aria-label="Закрыть покупку">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="receipt-content" id="purchase-content" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

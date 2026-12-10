@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+password_file="$(mktemp)"
+password="$(openssl rand -hex 4)"
+x11vnc -storepasswd "$password" "$password_file" >/dev/null
+x11vnc -localhost -display "$DISPLAY" -rfbport 45981 -rfbauth "$password_file" -forever -quiet -o "$password_file.log" &
+vnc_pid=$!
+trap 'kill "$vnc_pid" 2>/dev/null || true; rm -f "$password_file" "$password_file.log"' EXIT
+trap 'exit 130' INT TERM
+printf 'Пароль для окна входа: %s\nПосле входа закройте окно Chromium.\n' "$password"
+/usr/local/bin/node /opt/magnit-qr-bot/login.mjs

@@ -1,0 +1,6 @@
+# Внутри server { listen 443 ssl; server_name bot.example.com; ... } с вашим TLS-сертификатом.
+location /magnit {
+    proxy_pass http://127.0.0.1:48761;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+}

@@ -1,0 +1,13 @@
+node_modules/
+browsers/
+.env
+.*.env
+.x5.env
+.dixy.env
+.lenta.json
+*.har
+*.log
+config.json
+*-session.json
+.DS_Store
+._*
